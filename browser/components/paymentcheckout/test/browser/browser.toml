@@ -1,0 +1,30 @@
+[DEFAULT]
+skip-if = ["!nightly_build"] # PaymentRequest is only exposed on Nightly.
+prefs = [
+  "dom.payments.request.enabled=true",
+  "dom.payments.request.user_interaction_required=false",
+  "dom.payments.response.timeout=60000",
+  "dom.payments.checkout.enabled=true",
+  "dom.payments.checkout.method=https://tessera.localhost/pay",
+  "dom.payments.checkout.url=https://example.org/browser/browser/components/paymentcheckout/test/server/tessera/checkout.html",
+  "dom.payments.checkout.allowedOrigins=https://example.org",
+  "dom.payments.checkout.name=Tessera",
+  "dom.payments.checkout.offerRemember=false",
+]
+support-files = [
+  "head.js",
+  "post_message.html",
+  "../server/tessera/**",
+  "../server/merchant/**",
+]
+
+["browser_paymentcheckout_crash.js"]
+skip-if = ["!crashreporter"]
+
+["browser_paymentcheckout_flow.js"]
+
+["browser_paymentcheckout_lifecycle.js"]
+
+["browser_paymentcheckout_security.js"]
+
+["browser_paymentcheckout_storyboard.js"] # Does nothing unless run by test/storyboard.py.

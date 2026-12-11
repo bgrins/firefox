@@ -79,6 +79,9 @@ bool PaymentRequest::PrefEnabled(JSContext* aCx, JSObject* aObj) {
   if (!StaticPrefs::dom_payments_request_enabled()) {
     return false;
   }
+  if (StaticPrefs::dom_payments_checkout_enabled()) {
+    return true;
+  }
   RefPtr<PaymentRequestManager> manager = PaymentRequestManager::GetSingleton();
   MOZ_ASSERT(manager);
 

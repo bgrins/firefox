@@ -3911,3 +3911,13 @@ pref("distribution.mozillaonline.ignore", true);
 #ifdef XP_MACOSX
   pref("browser.macAppMenu.setAsDefaultShown", false);
 #endif
+
+// Prototype web-hosted payment checkout handler, enabled by
+// dom.payments.checkout.enabled. See browser/components/paymentcheckout/README.md.
+pref("dom.payments.checkout.method", "");
+pref("dom.payments.checkout.url", "");
+pref("dom.payments.checkout.allowedOrigins", "");
+pref("dom.payments.checkout.name", "");
+pref("dom.payments.checkout.loglevel", "Warn");
+pref("dom.payments.checkout.offerRemember", true);
+pref("dom.payments.checkout.rememberedProviders", "");

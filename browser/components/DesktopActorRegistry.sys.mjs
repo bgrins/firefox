@@ -790,6 +790,28 @@ let JSWINDOWACTORS = {
     safeForUntrustedWebProcess: true,
   },
 
+  // Bridge between a payment provider's checkout page and PaymentCheckout.
+  // Only instantiated in browsers created by the checkout dialog.
+  PaymentCheckout: {
+    parent: {
+      esModuleURI:
+        "moz-src:///browser/components/paymentcheckout/actors/PaymentCheckoutParent.sys.mjs",
+    },
+    child: {
+      esModuleURI:
+        "moz-src:///browser/components/paymentcheckout/actors/PaymentCheckoutChild.sys.mjs",
+      events: {
+        // Message events don't bubble, so they only reach the window root
+        // during capture.
+        message: { capture: true },
+        DOMContentLoaded: {},
+      },
+    },
+    messageManagerGroups: ["payment-checkout"],
+    enablePreference: "dom.payments.checkout.enabled",
+    safeForUntrustedWebProcess: true,
+  },
+
   PdfJs: {
     parent: {
       esModuleURI: "resource://pdf.js/PdfJsParent.sys.mjs",

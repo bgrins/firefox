@@ -1,0 +1,400 @@
+/* This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
+
+/* Prototype: a bespoke address bar pill and doorhanger, still to be designed
+ * with UX, so design tokens don't map onto them yet. */
+/* stylelint-disable stylelint-plugin-mozilla/use-design-tokens */
+
+/* Matches the title strip of the checkout card, so the shopper can connect
+ * the address bar with the open checkout. */
+#payment-checkout-button {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: auto;
+  height: 24px;
+  margin-inline: 2px 4px;
+  padding-inline: 5px 10px;
+  border-radius: 999px;
+  background: #1c1b22;
+  color: #fbfbfe;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.3);
+  cursor: pointer;
+  animation: pc-enter 260ms cubic-bezier(0.2, 0, 0, 1);
+
+  &:hover {
+    background: #2b2a33;
+  }
+
+  &[open] {
+    box-shadow:
+      0 0 0 2px var(--toolbar-field-background-color, #fff),
+      0 0 0 4px #8b6cff;
+  }
+
+  &:focus-visible {
+    outline: 2px solid #8b6cff;
+    outline-offset: 2px;
+  }
+
+  &[hidden] {
+    display: none;
+  }
+
+  &[data-status="approved"] .pc-pulse {
+    background: #3fe1a0;
+
+    &::after {
+      animation: none;
+      border-color: transparent;
+    }
+  }
+}
+
+.pc-logo {
+  width: 16px;
+  height: 16px;
+}
+
+.pc-pulse {
+  position: relative;
+  width: 6px;
+  height: 6px;
+  margin-inline-start: 2px;
+  border-radius: 50%;
+  background: #a48bff;
+
+  &::after {
+    content: "";
+    position: absolute;
+    inset: -4px;
+    border-radius: 50%;
+    border: 2px solid rgb(164 139 255 / 0.7);
+    animation: pc-pulse 1.6s ease-out infinite;
+  }
+}
+
+@keyframes pc-pulse {
+  from {
+    transform: scale(0.5);
+    opacity: 1;
+  }
+  to {
+    transform: scale(1.4);
+    opacity: 0;
+  }
+}
+
+@keyframes pc-enter {
+  from {
+    opacity: 0;
+    transform: scale(0.85);
+  }
+}
+
+/* Doorhangers are top-layer popovers anchored under the pill. */
+.pc-popover {
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  padding: 0;
+  overflow: visible;
+  border: 0.5px solid var(--arrowpanel-border-color, rgb(0 0 0 / 0.15));
+  border-radius: 12px;
+  background: var(--arrowpanel-background, #fff);
+  color: var(--arrowpanel-color, #15141a);
+  box-shadow:
+    0 12px 32px rgb(0 0 0 / 0.22),
+    0 2px 8px rgb(0 0 0 / 0.12);
+  animation: pc-drop 160ms cubic-bezier(0.2, 0, 0, 1);
+
+  &::before {
+    content: "";
+    position: absolute;
+    top: -6px;
+    left: calc(var(--arrow-left, 50%) - 6px);
+    width: 12px;
+    height: 12px;
+    background: inherit;
+    border-top: inherit;
+    border-left: inherit;
+    transform: rotate(45deg);
+  }
+}
+
+@keyframes pc-drop {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+
+.pc-panel {
+  width: 340px;
+  padding: 16px;
+  font-size: 13px;
+  color: var(--arrowpanel-color);
+}
+
+.pc-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.pc-mark {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 11px;
+  background: linear-gradient(135deg, #8b6cff, #5b38ff);
+  color: #fff;
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.pc-title {
+  font-size: 15px;
+  font-weight: 650;
+}
+
+.pc-origin {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 2px;
+  color: var(--text-color-deemphasized);
+
+  &::before {
+    content: "";
+    width: 12px;
+    height: 12px;
+    background: url("chrome://global/skin/icons/security.svg") no-repeat center / contain;
+    -moz-context-properties: fill;
+    fill: currentColor;
+  }
+}
+
+.pc-status {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 14px;
+  padding: 9px 11px;
+  border-radius: 10px;
+  background: rgb(109 74 255 / 0.1);
+  color: #4a2fd6;
+  font-weight: 600;
+
+  &[data-status="approved"] {
+    background: rgb(15 157 99 / 0.12);
+    color: #0b7a4c;
+
+    .pc-status-dot {
+      background: #0f9d63;
+      animation: none;
+    }
+  }
+
+  &[data-status="retrying"] {
+    background: rgb(232 148 0 / 0.14);
+    color: #8a5300;
+
+    .pc-status-dot {
+      background: #e89400;
+    }
+  }
+}
+
+.pc-status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #6d4aff;
+  animation: pc-blink 1.4s ease-in-out infinite;
+}
+
+@keyframes pc-blink {
+  50% {
+    opacity: 0.35;
+  }
+}
+
+.pc-section-title {
+  margin: 16px 0 6px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-color-deemphasized);
+}
+
+.pc-shared {
+  margin: 0;
+  border: 1px solid var(--panel-separator-color, rgb(0 0 0 / 0.1));
+  border-radius: 10px;
+}
+
+.pc-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 8px 11px;
+
+  & + & {
+    border-top: 1px solid var(--panel-separator-color, rgb(0 0 0 / 0.1));
+  }
+
+  dt {
+    color: var(--text-color-deemphasized);
+  }
+
+  dd {
+    margin: 0;
+    font-weight: 600;
+    text-align: end;
+    overflow-wrap: anywhere;
+  }
+}
+
+.pc-fine {
+  margin: 10px 2px 0;
+  color: var(--text-color-deemphasized);
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+.pc-footer {
+  display: flex;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.pc-button {
+  flex: 1;
+  margin: 0;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: 8px;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* Post-checkout "Remember provider?" doorhanger */
+.pc-remember {
+  text-align: center;
+}
+
+.pc-remember-art {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin: 6px 0 14px;
+}
+
+.pc-remember-firefox {
+  width: 38px;
+  height: 38px;
+}
+
+.pc-remember-link {
+  width: 44px;
+  height: 2px;
+  background: repeating-linear-gradient(90deg, #8b6cff 0 6px, transparent 6px 11px);
+  animation: pc-flow 900ms linear infinite;
+}
+
+@keyframes pc-flow {
+  to {
+    background-position-x: 11px;
+  }
+}
+
+.pc-remember-title {
+  margin: 0 0 12px;
+  font-size: 16px;
+  font-weight: 650;
+  line-height: 1.3;
+}
+
+.pc-remember-points {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: rgb(109 74 255 / 0.07);
+  list-style: none;
+  text-align: start;
+
+  li {
+    position: relative;
+    padding: 4px 0 4px 24px;
+    line-height: 1.4;
+
+    &::before {
+      content: "";
+      position: absolute;
+      left: 2px;
+      top: 7px;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background:
+        url("chrome://global/skin/icons/check.svg") no-repeat center / 10px,
+        #6d4aff;
+      -moz-context-properties: fill;
+      fill: #fff;
+    }
+  }
+}
+
+.pc-primary {
+  background: linear-gradient(120deg, #6d4aff, #8b6cff);
+  color: #fff;
+
+  &:hover {
+    background: linear-gradient(120deg, #5b38ff, #7d5cff);
+  }
+}
+
+.pc-quiet {
+  background: var(--button-background-color, rgb(0 0 0 / 0.06));
+  color: inherit;
+
+  &:hover {
+    background: var(--button-background-color-hover, rgb(0 0 0 / 0.1));
+  }
+}
+
+.pc-secondary {
+  background: rgb(109 74 255 / 0.12);
+  color: #4a2fd6;
+
+  &:hover {
+    background: rgb(109 74 255 / 0.2);
+  }
+}
+
+.pc-danger {
+  background: var(--button-background-color, rgb(0 0 0 / 0.06));
+  color: inherit;
+
+  &:hover {
+    background: rgb(196 49 75 / 0.12);
+    color: #c4314b;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #payment-checkout-button,
+  .pc-pulse::after,
+  .pc-status-dot {
+    animation: none;
+  }
+}

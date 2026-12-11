@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width" />
+    <title>Tessera</title>
+    <!-- Keeps icons small until the stylesheet loads. -->
+    <style>
+      :where(svg) {
+        width: 20px;
+        height: 20px;
+      }
+    </style>
+    <link rel="stylesheet" href="tessera.css" />
+    <script src="checkout.js" defer></script>
+  </head>
+  <body data-screen="loading">
+    <main id="sheet">
+      <header class="sheet-header">
+        <span class="brand" aria-label="Tessera">
+          <svg class="brand-mark" viewBox="0 0 24 24" width="19" height="19" aria-hidden="true">
+            <rect width="24" height="24" rx="7" fill="#6d4aff" />
+            <rect x="5.5" y="5.5" width="5.5" height="5.5" rx="1.4" fill="#fff" />
+            <rect x="13" y="5.5" width="5.5" height="5.5" rx="1.4" fill="#fff" opacity="0.7" />
+            <rect x="5.5" y="13" width="5.5" height="5.5" rx="1.4" fill="#fff" opacity="0.7" />
+            <rect x="13" y="13" width="5.5" height="5.5" rx="1.4" fill="#fff" opacity="0.4" />
+          </svg>
+          <span class="brand-word">tessera</span>
+        </span>
+        <span class="header-actions">
+          <span class="menu-wrap">
+            <button id="menu" class="icon-button" type="button" aria-label="More options" aria-haspopup="menu" hidden>
+              <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="5" cy="10" r="1.5" /><circle cx="10" cy="10" r="1.5" /><circle cx="15" cy="10" r="1.5" /></svg>
+            </button>
+            <span id="menu-popup" class="menu" role="menu" hidden>
+              <button id="sign-out" role="menuitem" type="button">Log out of Tessera</button>
+            </span>
+          </span>
+          <button id="cancel" class="icon-button" type="button" aria-label="Close">
+            <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5.5 5.5l9 9m0-9l-9 9" /></svg>
+          </button>
+        </span>
+      </header>
+
+      <div id="status" class="alert" role="alert" hidden></div>
+
+      <section id="screen-loading" class="loading">
+        <div class="spinner" aria-label="Loading"></div>
+      </section>
+
+      <section id="screen-email" hidden>
+        <h1>Fast, secure checkout</h1>
+        <p class="lede">Enter your email to sign in or create an account</p>
+        <form id="email-form" novalidate>
+          <label class="field">
+            <input id="email" type="email" autocomplete="email" placeholder=" " required />
+            <span>Email</span>
+          </label>
+          <button id="email-continue" class="primary" type="submit"><span class="label">Continue</span></button>
+        </form>
+      </section>
+
+      <section id="screen-signup" hidden>
+        <h1>Save your info for secure 1-click checkout</h1>
+        <p class="lede">Pay faster at <span class="merchant-host"></span> and thousands of businesses.</p>
+        <form id="signup-form" novalidate>
+          <label class="field field-phone">
+            <span class="prefix">+1</span>
+            <input id="phone" type="tel" autocomplete="tel-national" placeholder=" " required />
+            <span>Phone number</span>
+          </label>
+          <label class="field">
+            <input id="name" autocomplete="name" placeholder=" " required />
+            <span>Full name</span>
+          </label>
+          <button id="signup-continue" class="primary" type="submit"><span class="label">Continue</span></button>
+        </form>
+        <p class="fine">By continuing, you agree to the Tessera <a href="#">Terms</a> and <a href="#">Privacy Policy</a>.</p>
+        <p class="footer-line"><span class="account-email"></span> <button class="link not-you" type="button">Not you?</button></p>
+      </section>
+
+      <section id="screen-verify" hidden>
+        <h1>Confirm it's you</h1>
+        <p class="lede">Enter the code sent to <span class="masked-phone"></span> to use your saved information.</p>
+        <p class="lede sandbox-note">You are currently testing and no code will be sent. Enter 000000 to continue.</p>
+        <div class="otp" id="otp">
+          <input class="otp-digit" inputmode="numeric" maxlength="1" aria-label="Digit 1" autocomplete="one-time-code" />
+          <input class="otp-digit" inputmode="numeric" maxlength="1" aria-label="Digit 2" />
+          <input class="otp-digit" inputmode="numeric" maxlength="1" aria-label="Digit 3" />
+          <input class="otp-digit" inputmode="numeric" maxlength="1" aria-label="Digit 4" />
+          <input class="otp-digit" inputmode="numeric" maxlength="1" aria-label="Digit 5" />
+          <input class="otp-digit" inputmode="numeric" maxlength="1" aria-label="Digit 6" />
+        </div>
+        <div id="otp-spinner" class="spinner small" hidden></div>
+        <button id="resend" class="secondary" type="button">Send code to email instead</button>
+        <p class="footer-line"><span class="account-email"></span> <button class="link not-you" type="button">Not you?</button></p>
+      </section>
+
+      <section id="screen-add-card" hidden>
+        <h1>Add a card</h1>
+        <p class="lede">Your card is saved to Tessera for 1-click checkout.</p>
+        <form id="card-form" novalidate>
+          <div class="group">
+            <label class="field field-card">
+              <input id="card-number" inputmode="numeric" autocomplete="cc-number" placeholder=" " />
+              <span>Card number</span>
+              <i id="card-brand" class="brand-badge" hidden></i>
+            </label>
+            <div class="row">
+              <label class="field">
+                <input id="card-exp" inputmode="numeric" autocomplete="cc-exp" placeholder=" " />
+                <span>MM / YY</span>
+              </label>
+              <label class="field">
+                <input id="card-cvc" inputmode="numeric" autocomplete="cc-csc" placeholder=" " />
+                <span>CVC</span>
+              </label>
+            </div>
+          </div>
+          <p class="group-label">Billing address</p>
+          <div class="group">
+            <label class="field">
+              <input id="addr-line" autocomplete="address-line1" placeholder=" " />
+              <span>Address</span>
+            </label>
+            <div class="row">
+              <label class="field">
+                <input id="addr-city" autocomplete="address-level2" placeholder=" " />
+                <span>City</span>
+              </label>
+              <label class="field">
+                <input id="addr-zip" inputmode="numeric" autocomplete="postal-code" placeholder=" " />
+                <span>ZIP</span>
+              </label>
+            </div>
+          </div>
+          <button id="card-save" class="primary" type="submit"><span class="label">Save and continue</span></button>
+        </form>
+      </section>
+
+      <section id="screen-review" hidden>
+        <div class="pay-to">
+          <span>Pay <span class="merchant-host"></span></span>
+          <strong id="amount"></strong>
+        </div>
+        <div id="retry-banner" class="alert" role="alert" hidden></div>
+        <button id="method-row" class="tile" type="button">
+          <span id="method-art" class="card-art"></span>
+          <span class="tile-text">
+            <span id="method-name"></span>
+            <span id="method-detail" class="muted small"></span>
+          </span>
+          <span class="chevron" aria-hidden="true"></span>
+        </button>
+        <button id="address-row" class="tile" type="button">
+          <span class="tile-icon" aria-hidden="true">
+            <svg viewBox="0 0 20 20"><rect x="3.5" y="4" width="13" height="12" rx="2" /><path d="M7 8.5h6M7 11.5h4" /></svg>
+          </span>
+          <span class="tile-text">
+            <span class="muted small">Billing address</span>
+            <span id="address-name"></span>
+            <span id="address-line"></span>
+            <span id="address-city"></span>
+          </span>
+          <span class="chevron" aria-hidden="true"></span>
+        </button>
+        <button id="pay" class="primary pay" type="button">
+          <span class="label">Pay</span>
+          <span class="spinner on-dark" aria-hidden="true"></span>
+          <svg class="done" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9" /><path d="M6 10.5l2.6 2.6L14 7.7" /></svg>
+        </button>
+      </section>
+
+      <section id="screen-methods" hidden>
+        <button id="methods-back" class="back link" type="button">Back</button>
+        <h1 class="left">Payment methods</h1>
+        <div id="method-list" class="method-list"></div>
+        <button id="add-method" class="tile add" type="button">
+          <span class="tile-icon" aria-hidden="true"><svg viewBox="0 0 20 20"><path d="M10 5v10M5 10h10" /></svg></span>
+          <span class="tile-text">Add a new card</span>
+        </button>
+      </section>
+
+      <section id="screen-auth" hidden>
+        <div class="bank">
+          <span class="bank-logo">Northbridge Bank</span>
+          <span class="small">Secure verification</span>
+        </div>
+        <h1>Approve this purchase</h1>
+        <p class="lede">Enter the code from your banking app to approve <b id="auth-amount"></b> at <span class="merchant-host"></span>.</p>
+        <p class="lede sandbox-note">Sandbox: the code is 000000.</p>
+        <form id="auth-form" novalidate>
+          <label class="field">
+            <input id="auth-code" inputmode="numeric" autocomplete="one-time-code" placeholder=" " />
+            <span>Verification code</span>
+          </label>
+          <button id="auth-submit" class="primary" type="submit"><span class="label">Approve</span></button>
+        </form>
+      </section>
+
+      <section id="screen-done" hidden>
+        <div class="result">
+          <svg class="check-mark" viewBox="0 0 52 52" aria-hidden="true">
+            <circle cx="26" cy="26" r="24" />
+            <path d="M15 27l7 7 15-15" />
+          </svg>
+          <h1 id="done-title"></h1>
+          <p id="done-message" class="lede"></p>
+        </div>
+      </section>
+    </main>
+
+    <details id="sandbox">
+      <summary>Sandbox</summary>
+      <label>
+        Next payment
+        <select id="scenario">
+          <option value="approve">Approve</option>
+          <option value="decline">Card declined</option>
+          <option value="auth">Bank verification (000000)</option>
+          <option value="network">Network error, then approve</option>
+          <option value="slow">Slow approval (3 seconds)</option>
+          <option value="fatal">Unrecoverable provider error</option>
+          <option value="duplicate">Send completion message twice</option>
+        </select>
+      </label>
+      <button id="use-test-card" type="button">Fill test card</button>
+      <button id="reset-demo" type="button">Reset sandbox data</button>
+    </details>
+  </body>
+</html>

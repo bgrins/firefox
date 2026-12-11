@@ -1,0 +1,161 @@
+/* This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
+
+/* Prototype: the checkout card is a bespoke surface drawn over web content,
+ * still to be designed with UX, so design tokens don't map onto it yet. */
+/* stylelint-disable stylelint-plugin-mozilla/use-design-tokens */
+
+/* The dialog is a transparent layer over the merchant's tab holding one
+ * card. Firefox draws the card's title strip; the provider's page fills the
+ * rest. The strip is outside the provider's content area, so the page can't
+ * draw over or imitate it. */
+
+:root,
+body {
+  height: 100%;
+  margin: 0;
+  background: transparent !important;
+}
+
+#checkout-stage {
+  --card-width: 400px;
+  --card-radius: 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  padding: 24px;
+  box-sizing: border-box;
+}
+
+#checkout-card {
+  display: flex;
+  flex-direction: column;
+  width: var(--card-width);
+  max-width: 100%;
+  min-height: 0;
+  border-radius: var(--card-radius);
+  overflow: clip;
+  background: #fff;
+  box-shadow:
+    0 0 0 0.5px rgb(0 0 0 / 0.12),
+    0 24px 60px rgb(0 0 0 / 0.3),
+    0 8px 20px rgb(0 0 0 / 0.14);
+}
+
+#checkout-header {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  height: 40px;
+  padding-inline: 12px 6px;
+  background: #1c1b22;
+  color: #fbfbfe;
+  font-size: 12.5px;
+  white-space: nowrap;
+}
+
+#checkout-brand {
+  width: 18px;
+  height: 18px;
+}
+
+#checkout-provider {
+  font-weight: 600;
+}
+
+#checkout-origin {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  margin-inline-start: auto;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.1);
+  color: rgb(251 251 254 / 0.85);
+
+  &::before {
+    content: "";
+    flex: none;
+    width: 12px;
+    height: 12px;
+    background: url("chrome://global/skin/icons/security.svg") no-repeat center / contain;
+    -moz-context-properties: fill;
+    fill: currentColor;
+  }
+
+  &.unauthorized {
+    background: rgb(255 79 94 / 0.22);
+    color: #ffb3bb;
+
+    &::before {
+      background-image: url("chrome://global/skin/icons/warning.svg");
+    }
+  }
+}
+
+#checkout-close {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 28px;
+  height: 28px;
+  min-width: 0;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+
+  &:hover {
+    background: rgb(255 255 255 / 0.14);
+  }
+
+  &:focus-visible {
+    outline: 2px solid #fbfbfe;
+    outline-offset: -2px;
+  }
+
+  > img {
+    width: 14px;
+    height: 14px;
+    -moz-context-properties: fill;
+    fill: #fbfbfe;
+  }
+}
+
+#checkout-warning {
+  flex: none;
+  padding: 8px 12px;
+  background: #5a1520;
+  color: #ffd9dd;
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+/* Shrinks, letting the provider page scroll, only when the window is too
+ * short for the whole card. */
+#checkout-browser-container {
+  display: flex;
+  flex: 0 1 auto;
+  height: var(--content-height, 300px);
+  min-height: 0;
+  transition: height 180ms cubic-bezier(0.2, 0, 0, 1);
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}
+
+#checkout-browser {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+}

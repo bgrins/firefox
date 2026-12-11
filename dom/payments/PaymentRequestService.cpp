@@ -6,6 +6,8 @@
 
 #include "BasicCardPayment.h"
 #include "mozilla/ClearOnShutdown.h"
+#include "mozilla/Preferences.h"
+#include "mozilla/StaticPrefs_dom.h"
 #include "mozilla/dom/BasicCardPaymentBinding.h"
 #include "mozilla/dom/PaymentRequestParent.h"
 #include "nsArrayUtils.h"
@@ -533,7 +535,44 @@ bool PaymentRequestService::CanMakePayment(const nsAString& aRequestId) {
    *  TODO: Check third party payment app support by traversing all
    *        registered third party payment apps.
    */
-  return IsBasicCardPayment(aRequestId);
+  return IsBasicCardPayment(aRequestId) || IsCheckoutHandlerPayment(aRequestId);
+}
+
+// Only reports whether the method is configured, never whether the user is
+// signed in to the provider, so canMakePayment() leaks nothing beyond the pref.
+bool PaymentRequestService::IsCheckoutHandlerPayment(
+    const nsAString& aRequestId) {
+  if (!StaticPrefs::dom_payments_checkout_enabled()) {
+    return false;
+  }
+  nsAutoString configuredMethod;
+  if (NS_FAILED(Preferences::GetString("dom.payments.checkout.method",
+                                       configuredMethod)) ||
+      configuredMethod.IsEmpty()) {
+    return false;
+  }
+  RefPtr<payments::PaymentRequest> request;
+  nsresult rv = GetPaymentRequestById(aRequestId, getter_AddRefs(request));
+  if (NS_FAILED(rv) || !request) {
+    return false;
+  }
+  nsCOMPtr<nsIArray> methods;
+  rv = request->GetPaymentMethods(getter_AddRefs(methods));
+  NS_ENSURE_SUCCESS(rv, false);
+  uint32_t length;
+  rv = methods->GetLength(&length);
+  NS_ENSURE_SUCCESS(rv, false);
+  for (uint32_t index = 0; index < length; ++index) {
+    nsCOMPtr<nsIPaymentMethodData> method = do_QueryElementAt(methods, index);
+    MOZ_ASSERT(method);
+    nsAutoString supportedMethods;
+    rv = method->GetSupportedMethods(supportedMethods);
+    NS_ENSURE_SUCCESS(rv, false);
+    if (supportedMethods.Equals(configuredMethod)) {
+      return true;
+    }
+  }
+  return false;
 }
 
 nsresult PaymentRequestService::ShowPayment(const nsAString& aRequestId,

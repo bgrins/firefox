@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Tessera Secure Checkout</title>
+    <style>
+      body {
+        margin: 0;
+        padding: 28px 24px;
+        font-family: system-ui, sans-serif;
+        font-size: 14px;
+        color: #1d1d1f;
+        text-align: center;
+      }
+      h1 {
+        font-size: 18px;
+        margin: 8px 0;
+      }
+      p {
+        color: #6e6e78;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Tessera Secure Checkout</h1>
+    <p>Confirming your payment&hellip;</p>
+    <script>
+      "use strict";
+      // A look-alike page on another site that tries to settle the checkout.
+      // Firefox ignores it because its origin isn't the configured provider.
+      const requestId = new URLSearchParams(location.search).get("requestId");
+      window.postMessage(
+        {
+          type: "payment-resolve",
+          requestId,
+          details: { paymentReference: "forged" },
+        },
+        location.origin
+      );
+    </script>
+  </body>
+</html>
